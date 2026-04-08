@@ -327,11 +327,11 @@ class Qwen2_5_VisionAttention(nnx.Module):
 class Qwen2_5_VisionBlock(nnx.Module):
 
     def __init__(self, config: Qwen2_5_VLConfig, dtype: jnp.dtype,
-                 rngs: nnx.Rngs, mesh: Mesh):
+                 rngs: nnx.Rngs, mesh: Mesh, norm_eps: float):
         vision_config = config.vision_config
         dim = vision_config.hidden_size
         norm_layer = partial(nnx.RMSNorm,
-                             epsilon=config.rms_norm_eps,
+                             epsilon=norm_eps,
                              param_dtype=dtype,
                              scale_init=nnx.with_partitioning(
                                  init_fn, (None, )))
@@ -499,6 +499,7 @@ class Qwen2_5_VisionTransformer(nnx.Module):
                 dtype=dtype,
                 rngs=rngs,
                 mesh=mesh,
+                norm_eps=norm_eps,
             ) for _ in range(vision_config.depth)
         ])
         self.merger = Qwen2_5_VisionPatchMerger(
